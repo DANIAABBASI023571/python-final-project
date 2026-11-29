@@ -1,6 +1,10 @@
+
 Flask
 Flask-SQLAlchemy
 Flask-Login
 Flask-WTF
 python-dotenv
 PyMySQL
+gunicorn
+psycopg2-binary
+
