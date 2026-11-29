@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Prescription_{{ prescription.prescription_number }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light py-4">
+    <div class="print-container shadow-sm">
+        <!-- Hospital Header -->
+        <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4">
+            <div>
+                <h2 class="fw-bold text-primary mb-1"><i class="fas fa-heartbeat me-2"></i>METROPOLITAN HOSPITAL</h2>
+                <p class="text-muted small mb-0">100 Healthcare Boulevard, Medical District &bull; Tel: +1 (800) 555-HOSP</p>
+                <p class="text-muted small mb-0">Accredited Multi-Specialty Clinical Center</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-secondary mb-1">PRESCRIPTION SLIP</span>
+                <h5 class="fw-bold mb-0 text-dark">{{ prescription.prescription_number }}</h5>
+                <small class="text-muted">Date: {{ prescription.date_issued.strftime('%d-%b-%Y') }}</small>
+            </div>
+        </div>
+
+        <!-- Doctor & Patient Details -->
+        <div class="row g-3 mb-4 pb-3 border-bottom">
+            <div class="col-6">
+                <span class="text-muted small text-uppercase fw-bold">Consulting Physician</span>
+                <h5 class="fw-bold mb-0">{{ prescription.doctor.full_name }}</h5>
+                <p class="small text-muted mb-0">{{ prescription.doctor.specialization }} &bull; {{ prescription.doctor.qualification }}</p>
+                <p class="small text-muted mb-0">Dept: {{ prescription.doctor.department.name if prescription.doctor.department else 'General' }}</p>
+            </div>
+            <div class="col-6 text-end">
+                <span class="text-muted small text-uppercase fw-bold">Patient Information</span>
+                <h5 class="fw-bold mb-0">{{ prescription.patient.full_name }}</h5>
+                <p class="small text-muted mb-0">Patient ID: {{ prescription.patient.patient_id_number }}</p>
+                <p class="small text-muted mb-0">{{ prescription.patient.age }} yrs &bull; {{ prescription.patient.gender }} &bull; Blood: {{ prescription.patient.blood_group or 'N/A' }}</p>
+            </div>
+        </div>
+
+        <!-- Rx Symbol & Medication List -->
+        <div class="mb-4">
+            <div class="display-6 fw-bold text-primary mb-3" style="font-family: serif;">℞</div>
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 30%;">Medication / Drug Name</th>
+                        <th style="width: 15%;">Dosage</th>
+                        <th style="width: 20%;">Frequency</th>
+                        <th style="width: 15%;">Duration</th>
+                        <th>Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in prescription.items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="fw-bold">{{ item.medicine_name }}</td>
+                        <td>{{ item.dosage }}</td>
+                        <td>{{ item.frequency }}</td>
+                        <td>{{ item.duration }}</td>
+                        <td class="small">{{ item.instructions or '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Physician Notes -->
+        {% if prescription.notes %}
+        <div class="mb-5">
+            <h6 class="fw-bold text-dark mb-1">Physician Advice / Instructions:</h6>
+            <div class="p-3 bg-light rounded text-secondary small">{{ prescription.notes }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Signature Block -->
+        <div class="row mt-5 pt-5">
+            <div class="col-6">
+                <small class="text-muted d-block">Pharmacist Dispensing Seal / Stamp</small>
+                <div style="height: 60px; border-bottom: 1px dashed #cbd5e1; width: 80%;"></div>
+            </div>
+            <div class="col-6 text-end">
+                <div class="d-inline-block text-center" style="width: 220px;">
+                    <div style="height: 60px; border-bottom: 1px solid #334155;"></div>
+                    <small class="fw-bold text-dark d-block mt-2">{{ prescription.doctor.full_name }}</small>
+                    <small class="text-muted d-block">Authorized Medical Practitioner</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print Trigger & Back -->
+        <div class="mt-4 pt-3 border-top text-center no-print">
+            <button onclick="window.print()" class="btn btn-primary px-4 me-2">
+                <i class="fas fa-print me-2"></i>Print / Save PDF
+            </button>
+            <button onclick="window.close()" class="btn btn-light border px-4">Close Window</button>
+        </div>
+    </div>
+</body>
+</html>

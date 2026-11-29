@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Prescription - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h3 class="fw-bold mb-1">Issue Medical Prescription</h3>
+                    <p class="text-muted mb-0">Linked to Medical Record #{{ record.record_number }}</p>
+                </div>
+                <a href="{{ url_for('medical_records.view', id=record.id) }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Consultation
+                </a>
+            </div>
+
+            <div class="card card-form p-4">
+                <!-- Patient & Diagnosis summary -->
+                <div class="p-3 bg-light rounded border mb-4 d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small d-block">Patient Name</span>
+                        <h5 class="fw-bold text-dark mb-0">{{ record.patient.full_name }}</h5>
+                        <small class="text-muted">{{ record.patient.patient_id_number }} &bull; {{ record.patient.age }} yrs &bull; Gender: {{ record.patient.gender }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="text-muted small d-block">Diagnosis</span>
+                        <span class="badge bg-danger fs-6">{{ record.diagnosis }}</span>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('prescriptions.create', record_id=record.id) }}">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-primary mb-0"><i class="fas fa-pills me-2"></i>Medication Items</h5>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="add_prescription_item_btn">
+                            <i class="fas fa-plus me-1"></i>Add Medication Row
+                        </button>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 28%;">Medicine / Drug Name <span class="text-danger">*</span></th>
+                                    <th style="width: 18%;">Dosage <span class="text-danger">*</span></th>
+                                    <th style="width: 18%;">Frequency <span class="text-danger">*</span></th>
+                                    <th style="width: 15%;">Duration <span class="text-danger">*</span></th>
+                                    <th>Special Instructions</th>
+                                    <th style="width: 50px;" class="text-center"><i class="fas fa-cog"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody id="prescription_items_tbody">
+                                <tr>
+                                    <td><input type="text" name="medicine_name[]" class="form-control form-control-sm" placeholder="e.g. Amoxicillin" required></td>
+                                    <td><input type="text" name="dosage[]" class="form-control form-control-sm" placeholder="e.g. 500mg" required></td>
+                                    <td><input type="text" name="frequency[]" class="form-control form-control-sm" placeholder="e.g. 3 times daily" required></td>
+                                    <td><input type="text" name="duration[]" class="form-control form-control-sm" placeholder="e.g. 7 days" required></td>
+                                    <td><input type="text" name="instructions[]" class="form-control form-control-sm" placeholder="e.g. Take after food"></td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-danger remove-item-btn"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Physician's Instructions / Pharmacist Advice</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="General precautions, dietary restrictions, or storage instructions..."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('medical_records.view', id=record.id) }}" class="btn btn-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-check me-2"></i>Issue Prescription
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
